@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 REQUIRED_SECTIONS = ["Current status", "Paused session", "Review schedule", "Gap tracker", "Strengths", "Session log"]
-STATUS_FIELDS = ["Phase", "Last session", "Next session", "Consecutive reviews"]
+STATUS_FIELDS = ["Phase", "Last session", "Next session"]
 TRACKER_MARKS = {"⬜", "✅", "—"}
 
 
@@ -54,7 +54,7 @@ def parse_date(value):
 def check_status(body, errors):
     fields = dict(re.findall(r"^- \*\*(.+?):\*\*\s*(.*)$", body, flags=re.MULTILINE))
     errors += [f"Current status: missing field '{name}'" for name in STATUS_FIELDS if name not in fields]
-    reviews = fields.get("Consecutive reviews")
+    reviews = fields.get("Consecutive reviews")  # written by older versions; optional
     if reviews is not None and not reviews.isdigit():
         errors.append(f"Current status: 'Consecutive reviews' must be a non-negative integer, got '{reviews}'")
 

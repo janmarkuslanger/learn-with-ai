@@ -12,7 +12,6 @@ FILLED = """# Progress
 - **Phase:** 1
 - **Last session:** 2026-10-20 (drill)
 - **Next session:** Quiz: Event Sourcing
-- **Consecutive reviews:** 1
 
 ## Paused session
 
@@ -51,6 +50,11 @@ _None yet._
 """
 
 
+def with_consecutive_reviews(value):
+    next_session = "- **Next session:** Quiz: Event Sourcing\n"
+    return FILLED.replace(next_session, f"{next_session}- **Consecutive reviews:** {value}\n")
+
+
 class CheckProgressTest(unittest.TestCase):
     def test_shipped_template_is_valid(self):
         self.assertEqual(check(TEMPLATE), [])
@@ -70,8 +74,11 @@ class CheckProgressTest(unittest.TestCase):
         errors = check(FILLED.replace("- **Last session:** 2026-10-20 (drill)\n", ""))
         self.assertIn("Current status: missing field 'Last session'", errors)
 
+    def test_legacy_consecutive_reviews_field_stays_valid(self):
+        self.assertEqual(check(with_consecutive_reviews("1")), [])
+
     def test_non_numeric_consecutive_reviews_is_reported(self):
-        errors = check(FILLED.replace("**Consecutive reviews:** 1", "**Consecutive reviews:** two"))
+        errors = check(with_consecutive_reviews("two"))
         self.assertEqual(len(errors), 1)
         self.assertIn("Consecutive reviews", errors[0])
 
