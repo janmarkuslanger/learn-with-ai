@@ -23,10 +23,6 @@ MAX_WARMUP = 3
 PAUSE_EXPIRY_DAYS = 7
 
 
-class SelectionError(Exception):
-    """PROGRESS.md is well-formed, but no session can be selected from it."""
-
-
 class Topic(NamedTuple):
     number: str
     name: str
@@ -48,6 +44,7 @@ class LogRow(NamedTuple):
 
 class Progress(NamedTuple):
     phase: int
+    phase_completed: bool  # exit review passed, next phase not started
     topics: list  # of the current phase, in curriculum order
     any_concept_done: bool  # in any phase
     due: list  # topic names, oldest first
@@ -74,11 +71,9 @@ def parse_progress(text, today):
             rows = table_rows(name, body, 6, errors, skip_placeholder=False)
             trackers[int(match.group(1))] = [Topic(*row) for row in rows]
     phase = max(trackers)
-    if re.search(rf"^\*\*Phase exit review:\*\*\s*{DONE}", sections[f"Phase {phase} tracker"], flags=re.MULTILINE):
-        raise SelectionError(
-            f"Phase {phase} is already completed: add '## Phase {phase + 1} tracker' to PROGRESS.md "
-            "for the next phase in CURRICULUM.md, or stop here if the curriculum is done"
-        )
+    exit_passed = re.search(
+        rf"^\*\*Phase exit review:\*\*\s*{DONE}", sections[f"Phase {phase} tracker"], flags=re.MULTILINE
+    )
 
     schedule = [(parse_date(row[3]), row[0]) for row in table_rows("Review schedule", sections["Review schedule"], 5, errors)]
     overdue = sorted((entry for entry in schedule if entry[0] <= today), key=lambda entry: entry[0])
@@ -88,7 +83,7 @@ def parse_progress(text, today):
         for date, kind, topics, _notes in table_rows("Session log", sections["Session log"], 4, errors)
     ]
     if errors:
-        raise SelectionError("\n".join(errors))
+        raise ValueError("\n".join(errors))
 
     paused = re.sub(r"^\s*-{3,}\s*$", "", sections["Paused session"], flags=re.MULTILINE).strip()
     if re.match(r"(none\b|$)", paused.strip("_*.—- "), flags=re.IGNORECASE):
@@ -100,6 +95,7 @@ def parse_progress(text, today):
         session_dates.append(first_date(status.group(1)))
     return Progress(
         phase=phase,
+        phase_completed=exit_passed is not None,
         topics=trackers[phase],
         any_concept_done=any(topic.concept == DONE for topics in trackers.values() for topic in topics),
         due=list(dict.fromkeys(topic for _date, topic in overdue)),
@@ -161,6 +157,15 @@ def step(progress, mode, topic, why):
     return mode, topic.name, why
 
 
+def select_retention(progress, budget):
+    """Keep finished phases alive. Reviews may repeat here, because there is no new material to block."""
+    mode = "review" if progress.due and budget != "S" else "drill"
+    return mode, None, (
+        f"Phase {progress.phase} is completed; {len(progress.due)} topic(s) due. If CURRICULUM.md has a further phase, "
+        f"add '## Phase {progress.phase + 1} tracker' to PROGRESS.md before continuing with new material."
+    )
+
+
 def select_short(progress, today):
     if progress.due:
         return "drill", None, f"{len(progress.due)} topic(s) due for retrieval."
@@ -218,10 +223,12 @@ def break_action(last_session, today):
 def next_session(text, budget, today):
     """Return the selected session as a JSON-serialisable dict. Expects text that passes check()."""
     progress = parse_progress(text, today)
-    if budget == "S":
-        mode, topic, reason = select_short(progress, today)
-    elif progress.paused:
+    if progress.paused and budget != "S":
         mode, topic, reason = "resume", paused_topic(progress), resume_reason(progress.paused, today)
+    elif progress.phase_completed:
+        mode, topic, reason = select_retention(progress, budget)
+    elif budget == "S":
+        mode, topic, reason = select_short(progress, today)
     else:
         mode, topic, reason = select_long(progress, budget, today)
 
@@ -262,12 +269,7 @@ def main(argv):
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    try:
-        session = next_session(text, args.budget, args.today)
-    except SelectionError as exc:
-        print(exc, file=sys.stderr)
-        return 1
-    print(json.dumps(session, indent=2))
+    print(json.dumps(next_session(text, args.budget, args.today), indent=2))
     return 0
 
 

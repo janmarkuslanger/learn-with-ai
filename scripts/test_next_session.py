@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from check_progress import check
-from next_session import SelectionError, main, next_session
+from next_session import main, next_session
 
 TODAY = datetime.date(2026, 10, 20)
 MARKS = {"o": "⬜", "x": "✅", "-": "—"}
@@ -133,9 +133,33 @@ class RotationTest(SelectionTest):
         text = progress({"New": "oo--"}, past="A").replace("## Phase 1 ", "## Phase 9 ").replace("## Phase 2 ", "## Phase 10 ")
         self.assertSelects("concept", "New", next_session(text, "L", TODAY))
 
-    def test_completed_phase_is_an_error(self):
-        with self.assertRaisesRegex(SelectionError, "Phase 2 tracker"):
-            self.select("L", {"A": "xx--"}, exit_mark="✅")
+
+class CompletedPhaseTest(SelectionTest):
+    def select_completed(self, budget, **kwargs):
+        return self.select(budget, {"A": "xx--"}, exit_mark="✅", **kwargs)
+
+    def test_one_due_topic_is_enough_even_right_after_a_review(self):
+        for budget, mode in [("S", "drill"), ("M", "review"), ("L", "review")]:
+            with self.subTest(budget=budget):
+                session = self.select_completed(budget, due={"A": 0}, log=[(0, "review", "A")])
+                self.assertSelects(mode, None, session)
+                self.assertEqual((session["due"], session["warmup"]), (["A"], []))
+
+    def test_nothing_due_means_drill_and_reason_names_the_next_phase(self):
+        for budget in "SML":
+            with self.subTest(budget=budget):
+                session = self.select_completed(budget)
+                self.assertSelects("drill", None, session)
+                self.assertIn("Phase 1 is completed", session["reason"])
+                self.assertIn("## Phase 2 tracker", session["reason"])
+
+    def test_paused_session_resumes_first_except_on_s(self):
+        for budget, mode, topic in [("S", "drill", None), ("M", "resume", "A"), ("L", "resume", "A")]:
+            with self.subTest(budget=budget):
+                self.assertSelects(mode, topic, self.select_completed(budget, due={"A": 1}, paused=f"{ago(1)} A"))
+
+    def test_break_action_still_follows_the_days(self):
+        self.assertEqual(self.select_completed("L", log=[(85, "drill", "A")])["break_action"], "phase-exit")
 
 
 class ConceptDayTest(SelectionTest):
@@ -331,7 +355,6 @@ class CommandLineTest(unittest.TestCase):
     def test_problems_go_to_stderr_with_exit_code_1(self):
         for text, message in [
             (progress({"A": "oooo"}).replace("⬜ |", "maybe |"), "invalid mark 'maybe'"),
-            (progress({"A": "xx--"}, exit_mark="✅"), "already completed"),
             (None, "cannot read"),
         ]:
             with self.subTest(message=message):
