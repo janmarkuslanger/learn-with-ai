@@ -8,7 +8,7 @@
 
 ## Questions
 
-<!-- One block per question (3–5). -->
+<!-- One block per question. Intervals and next review dates live in PROGRESS.md only. -->
 
 ### Q1 — <Topic> [easy / medium / hard]
 
@@ -18,15 +18,13 @@
 
 **Correct:** yes / no / partial · **Confidence:** knew it / unsure / guessed
 
-**SRS update:** new interval ?d → next review YYYY-MM-DD
-
 ---
 
 ## Summary
 
-| Topic | Questions | Correct | Confidence | New interval | Next review |
-|---|---|---|---|---|---|
-| ... | ... | ... | ... | ... | YYYY-MM-DD |
+| Topic | Questions | Correct | Confidence |
+|---|---|---|---|
+| ... | ... | ... | ... |
 
 ---
 
@@ -38,18 +36,10 @@
 
 ---
 
-## Mastery updates
-
-<!-- Topics that reached the mastery threshold in this session (AGENTS.md § Mastery threshold) -->
-
-- ...
-
----
-
 ## Phase Exit Review result (if applicable)
 
 **Pass / Fail**
 
-Score: ?/? correct | guessed on core topics: yes / no
+Score: ?/? correct | guessed or confident errors on load-bearing topics: yes / no
 
 Next step: ...
