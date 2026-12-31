@@ -1,11 +1,14 @@
 # Progress
 
+<!-- The status and the tables below are maintained by scripts/record_session.py — do not edit them by hand.
+     The agent edits only: topic names, scope (—), the paused session, and phase changes.
+     scripts/check_progress.py validates this file. -->
+
 ## Current status
 
 - **Phase:** 1 — _(see CURRICULUM.md)_
 - **Last session:** — none yet —
 - **Next session:** Concept: _(first topic from your CURRICULUM.md)_
-- **Consecutive reviews:** 0
 
 ---
 
@@ -36,10 +39,10 @@ _None._
 
 ## Review schedule
 
-<!-- Agent keeps this up to date. Topics enter this table after their first quiz (start interval 7d; same-day quiz: 3d).
-     Topics where "Next review" ≤ today get prioritized in drills and review sessions.
-     Intervals follow AGENTS.md § SRS rules: correct+knew it → ×2 (min 7d) | correct+unsure → keep |
-     guessed or wrong (any confidence) → reset 3d · several questions on one topic → worst result counts -->
+<!-- Topics enter this table after their quiz: 7 days, or 3 if an answer was guessed/wrong or the concept ran the same day.
+     Topics with "Next review" ≤ today are due. The worst result per topic and session counts:
+     - due: knew it → interval ×2 (min 7d) | unsure → same interval, from today | guessed or wrong → 3d
+     - not due yet: guessed or wrong → 3d | otherwise the row stays unchanged -->
 
 | Topic | Last reviewed | Interval (days) | Next review | Notes |
 |---|---|---|---|---|
@@ -49,10 +52,11 @@ _None._
 
 ## Gap tracker
 
-<!-- Agent fills this in after sessions. Gaps from quizzes (wrong or low-confidence) and Feynman checks go here.
-     Confidently wrong answers are marked "(confident error)" in the Gap column.
-     - Consecutive correct: counts "knew it" answers in a row — gap is deleted after 2
-     - Reviews since last seen: resets to 0 each time the gap is addressed; if it reaches 2, the gap must appear in the next review -->
+<!-- Gaps come from guessed or wrong answers and weak Feynman checks; confidently wrong ones are marked "(confident error)" in the Gap column.
+     - Consecutive correct: +1 for "knew it", at most once per session and only in the topic's first session of the day;
+       any other result resets it to 0. At 2 the row is deleted.
+     - Reviews since last seen: 0 whenever the gap is addressed; only reviews raise it, for gaps they did not touch.
+       At 2 the gap must appear in the next review. -->
 
 | Topic | Gap | First seen | Consecutive correct | Reviews since last seen |
 |---|---|---|---|---|
@@ -62,9 +66,7 @@ _None._
 
 ## Strengths
 
-<!-- A topic is added here when: reviewed ≥ 2× after completing its initial cycle (all scheduled steps,
-     see AGENTS.md § Topic scope) — drills and warm-ups count — AND every question on it in the last
-     2 of those sessions was correct with confidence "knew it". -->
+<!-- Mastered topics: initial cycle complete (no ⬜ left in the tracker row) and review interval ≥ 28 days. -->
 
 _None yet._
 
