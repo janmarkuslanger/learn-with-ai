@@ -2,7 +2,7 @@
 
 **Date:** YYYY-MM-DD
 **Phase:** 1
-**Source:** <!-- book / article / discussion -->
+**Source:** <!-- links to what was actually consulted in this session, or "none consulted" -->
 
 ---
 
@@ -14,9 +14,9 @@
 
 ---
 
-## In my own words
+## Explanation
 
-<!-- Explain as if writing to a colleague who doesn't know this yet -->
+<!-- The agent's explanation, terms clarified along the way included. Mark claims not checked against a source with (unverified). -->
 
 ...
 
@@ -62,6 +62,20 @@
 - Contrasts with: [[...]]
 - Prerequisite for: [[...]]
 - Seen in my projects: ...
+
+---
+
+## In my own words
+
+<!-- The learner's summary, verbatim — written without looking back at the explanation -->
+
+...
+
+### Correction
+
+<!-- From the agent: exactly what is wrong or missing above, or "none" -->
+
+...
 
 ---
 
