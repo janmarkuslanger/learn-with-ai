@@ -30,10 +30,11 @@ def table_rows(section, body, columns, errors, skip_placeholder=True):
     """Yield the data rows of the first table in body that have the expected column count.
 
     Rows of only '—'/'0' (the empty-table placeholder) are skipped; malformed rows are reported.
+    Whitespace inside cells is collapsed, as Markdown renders it, so names match across tables.
     """
     lines = [line.strip() for line in body.splitlines() if line.strip().startswith("|")]
     for line in lines[2:]:  # skip header and |---| separator
-        row = [cell.strip() for cell in line.strip("|").split("|")]
+        row = [" ".join(cell.split()) for cell in line.strip("|").split("|")]
         if skip_placeholder and all(cell in ("—", "0") for cell in row):
             continue
         if len(row) != columns:

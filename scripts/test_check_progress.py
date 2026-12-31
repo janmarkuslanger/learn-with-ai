@@ -126,6 +126,11 @@ class CheckProgressTest(unittest.TestCase):
         errors = check(FILLED.replace("| 2026-10-20 | drill | CQRS | |", "| 2026-10-20 | drill |"))
         self.assertEqual(errors, ["Session log: row ['2026-10-20', 'drill'] must have 4 columns"])
 
+    def test_irregular_spacing_in_topic_names_still_matches(self):
+        spaced = FILLED.replace("| 1 | CQRS |", "| 1 | CQRS  Basics |").replace("| CQRS | 2026", "| CQRS Basics | 2026")
+        self.assertNotEqual(spaced, FILLED)
+        self.assertEqual(check(spaced), [])
+
     def test_tables_inside_comments_are_ignored(self):
         commented = FILLED.replace("## Strengths\n", "## Strengths\n<!-- | a | b |\n|---|---|\n| x | y | -->\n")
         self.assertEqual(check(commented), [])
